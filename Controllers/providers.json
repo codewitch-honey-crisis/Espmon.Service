@@ -1,0 +1,22 @@
+﻿[
+  {
+    "type": "HWKit.CoreTempCpuProvider",
+    "is_started": true
+  },
+  {
+    "type": "HWKit.Win32Provider",
+    "is_started": true
+  },
+  {
+    "type": "HWKit.AmdAdlGpuProvider",
+    "is_started": true
+  },
+  {
+    "type": "HWKit.NvidiaNvmlGpuProvider",
+    "is_started": true
+  },
+  {
+    "type": "HWKit.DxgiProvider",
+    "is_started": true
+  }
+]

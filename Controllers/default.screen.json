@@ -1,0 +1,35 @@
+﻿{
+  "top": {
+    "label": "CPU",
+    "color": "light-blue",
+    "value1": {
+      "value": "alt(round(avg('^/coretemp/cpu/[0-9]+/core/[0-9]+/load$')),round(avg('^/win32/cpu/[0-9]+/thread/[0-9]+/load$')))",
+      "max": 100,
+      "min": 0,
+      "color": "green"
+    },
+    "value2": {
+      "value": "alt(round(max('^/coretemp/cpu/[0-9]+/core/[0-9]+/temperature$')),round1(avg('^/win32/cpu/[0-9]+/thread/[0-9]+/clock$')/1000)GHz)",
+      "max": "alt(min('^/coretemp/cpu/[0-9]+/tjmax$'),5GHz)",
+      "min": 0,
+      "color": "orange",
+      "has_gradient": true
+    }
+  },
+  "bottom": {
+    "label": "GPU",
+    "color": "light-salmon",
+    "value1": {
+      "value": "round(avg('^/.+/gpu/[0-9]+/load$'))",
+      "max": 100,
+      "min": 0
+    },
+    "value2": {
+      "value": "round(max('^/.+/gpu/[0-9]+/temperature$'))",
+      "max": 90,
+      "min": 0,
+      "color": "purple",
+      "has_gradient": true
+    }
+  }
+}

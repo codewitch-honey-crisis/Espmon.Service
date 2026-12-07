@@ -1,0 +1,84 @@
+using System.Runtime.Versioning;
+
+namespace Espmon.Service;
+
+[SupportedOSPlatform("windows")]
+public static class Program
+{
+    public static void Main(string[] args)
+    {
+        // One code path for both modes. AddWindowsService() picks the lifetime:
+        //   * launched by the SCM     -> WindowsServiceLifetime
+        //   * launched from a console -> ConsoleLifetime (Ctrl-C to stop)
+        var builder = Host.CreateApplicationBuilder(args);
+        builder.Services.AddWindowsService(options => options.ServiceName = "Espmon Hardware Monitor Service");
+        builder.Services.AddHostedService<EspmonService>();
+        builder.Build().Run();
+    }
+}
+
+/// <summary>
+/// Owns the controller thread, the <see cref="PortController"/> and the pipe
+/// server. The service is the only process that talks to the hardware and the
+/// serial ports; the application is a pipe client.
+/// </summary>
+[SupportedOSPlatform("windows")]
+public sealed class EspmonService : BackgroundService
+{
+    ControllerThread? _thread;
+    PortController? _port;
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        // Get off the host's start thread so a slow start can't delay the
+        // service from reporting "Running" to the SCM.
+        await Task.Yield();
+
+        _thread = new ControllerThread();
+        var dataPath = ResolveDataPath();
+        _port = await _thread.InvokeAsync(() =>
+        {
+            var port = new PortController(dataPath, _thread);
+            port.Start();
+            return port;
+        });
+        var server = new PipeServer(_port, _thread);
+        try
+        {
+            await server.RunAsync(stoppingToken);
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        await base.StopAsync(cancellationToken);
+        if (_thread != null && _port != null)
+        {
+            var port = _port;
+            try { await _thread.InvokeAsync(port.Dispose); } catch { }
+            _port = null;
+        }
+        _thread?.Dispose();
+        _thread = null;
+    }
+
+    /// <summary>
+    /// The folder with providers.json, *.screen.json and *.device.json.
+    /// espmon.service.config.json next to the exe may point elsewhere with
+    /// "app_path" (BaseDirectory, not the working directory, which is
+    /// System32 for a service).
+    /// </summary>
+    static string ResolveDataPath()
+    {
+        var dataPath = AppContext.BaseDirectory;
+        var configPath = Path.Combine(AppContext.BaseDirectory, "espmon.service.config.json");
+        if (!File.Exists(configPath)) return dataPath;
+        using var reader = File.OpenText(configPath);
+        if (JsonObject.ReadFrom(reader) is JsonObject obj && obj.TryGetValue("app_path", out var value) && value is string str)
+        {
+            return str;
+        }
+        throw new InvalidProgramException("The service configuration is invalid");
+    }
+}

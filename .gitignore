@@ -1,0 +1,20 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+__pycache__/
+*.tmp
+
+# ESP-IDF per-board output (rebuilt by espmon-esp32/build_all.ps1)
+espmon-esp32/boards/*/build/
+espmon-esp32/boards/*/managed_components/
+espmon-esp32/boards/*/sdkconfig
+espmon-esp32/boards/*/sdkconfig.old
+espmon-esp32/boards/*/dependencies.lock
+espmon-esp32/boards/*/main/idf_component.yml
+
+# Loose per-board binaries before build_all.ps1 zips them into boards.zip
+firmware/*/

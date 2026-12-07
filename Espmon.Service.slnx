@@ -1,0 +1,25 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+    <File Path="Protocol/service_protocol.h" />
+    <File Path="common/interface.h" />
+    <File Path="build-esp32.ps1" />
+    <File Path="espmon-esp32/build_all.ps1" />
+    <File Path="espmon-esp32/boards.json" />
+  </Folder>
+  <Project Path="Espmon.Service.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="Espmon.Service.Client/Espmon.Service.Client.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="HWKit/HWKit.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="Espmon.Json/Espmon.Json.csproj">
+    <Platform Project="x64" />
+  </Project>
+</Solution>
